@@ -4,8 +4,7 @@ const app = express();
 const config = require("./config.json");
 
 //== connect to database
-const mongoURI =
-  config.MONGODB_URI || "mongodb://localhost:27017" + "/newsFeed";
+const mongoURI = "mongodb://localhost:27017" + "/newsFeed";
 
 let mongoose = require("mongoose");
 const Leaderboard = require("./model");
@@ -26,6 +25,15 @@ app.use(express.json());
 
 app.get("/", (req, res) => {
   res.status(200).send("hello world!");
+});
+
+app.get("/topRankings", async (req, res) => {
+  const { limit = 20, offset = 0 } = req.query;
+  const data = await Leaderboard.find()
+    .sort({ global_rank: 1 })
+    .skip(offset)
+    .limit(limit);
+  res.status(200).json({ data });
 });
 
 // your code here!
